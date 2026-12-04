@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Hunt &amp; Block Puzzle Collector — 20 Kampus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg-body: #070b14;
+      --bg-surface: #0f172a;
+      --bg-card: #131d33;
+      --bg-elevated: #192642;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-accent: rgba(56, 189, 248, 0.45);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-cyan: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-emerald: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --shadow-soft: 0 12px 32px rgba(2, 6, 23, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(129, 140, 248, 0.14), transparent 38%),
+        var(--bg-body);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 20px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo));
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #041024;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: clamp(1.15rem, 2.5vw, 1.45rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-subtitle {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      background: var(--bg-elevated);
+      border-color: var(--border-accent);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-cyan), #0284c7);
+      border-color: transparent;
+      color: #041024;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #7dd3fc, var(--accent-cyan));
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--accent-emerald), #059669);
+      border-color: transparent;
+      color: #03160f;
+      font-weight: 700;
+    }
+
+    .btn-danger {
+      background: rgba(251, 113, 133, 0.14);
+      border-color: rgba(251, 113, 133, 0.4);
+      color: #fda4af;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+    }
+
+    .progress-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .progress-label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .progress-stat {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent-cyan);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #070d1a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-indigo), var(--accent-emerald));
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      background: var(--bg-surface);
+      padding: 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 11px 14px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.2));
+      color: var(--text-primary);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .board-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .board-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .card-desc {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .puzzle-grid-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 5 / 4;
+      background: #070c17;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 2px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .puzzle-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 3px;
+      padding: 3px;
+      transition: gap 0.4s ease, padding 0.4s ease;
+    }
+
+    .puzzle-grid.completed {
+      gap: 0;
+      padding: 0;
+    }
+
+    .puzzle-piece {
+      position: relative;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #10192d;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px;
+      transition: transform 0.2s ease, border-color 0.2s ease, border-radius 0.4s ease;
+    }
+
+    .puzzle-grid.completed .puzzle-piece {
+      border-radius: 0;
+      border: none;
+    }
+
+    .puzzle-piece:hover {
+      transform: scale(1.02);
+      border-color: var(--accent-cyan);
+      z-index: 2;
+    }
+
+    .puzzle-piece.unlocked {
+      background-size: 500% 400%;
+      background-repeat: no-repeat;
+      border-color: rgba(52, 211, 153, 0.45);
+      animation: popUnlock 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popUnlock {
+      0% { transform: scale(0.84); filter: brightness(1.7); }
+      70% { transform: scale(1.04); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+
+    .piece-num {
+      font-size: clamp(0.75rem, 1.5vw, 1rem);
+      font-weight: 800;
+      color: var(--text-secondary);
+      line-height: 1.1;
+    }
+
+    .piece-tag {
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .puzzle-piece.unlocked .piece-num,
+    .puzzle-piece.unlocked .piece-tag {
+      background: rgba(4, 10, 22, 0.65);
+      color: #ffffff;
+      padding: 1px 5px;
+      border-radius: 5px;
+      backdrop-filter: blur(2px);
+    }
+
+    .puzzle-grid.completed .puzzle-piece.unlocked .piece-num,
+    .puzzle-grid.completed .puzzle-piece.unlocked .piece-tag {
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .campus-list {
+      max-height: 430px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .campus-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .campus-item.done {
+      border-color: rgba(52, 211, 153, 0.4);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .campus-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .campus-index {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .campus-item.done .campus-index {
+      background: var(--accent-emerald);
+      color: #032217;
+    }
+
+    .campus-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .status-pill.locked {
+      background: rgba(100, 116, 139, 0.18);
+      color: var(--text-secondary);
+    }
+
+    .status-pill.unlocked {
+      background: rgba(52, 211, 153, 0.2);
+      color: #6ee7b7;
+    }
+
+    .scanner-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    .camera-box {
+      width: 100%;
+      min-height: 270px;
+      border-radius: var(--radius-md);
+      background: #060b14;
+      border: 1px dashed rgba(148, 163, 184, 0.28);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .gallery-drop {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      padding: 24px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(19, 29, 51, 0.65);
+      border: 1.5px dashed rgba(56, 189, 248, 0.38);
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .gallery-drop:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(25, 38, 66, 0.85);
+    }
+
+    .preview-img {
+      max-width: 100%;
+      max-height: 190px;
+      border-radius: var(--radius-sm);
+      margin-top: 10px;
+      display: none;
+    }
+
+    .feedback-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback-box.ok {
+      display: block;
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+    }
+
+    .feedback-box.warn {
+      display: block;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+
+    .feedback-box.err {
+      display: block;
+      background: rgba(251, 113, 133, 0.14);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+    }
+
+    .completion-banner {
+      display: none;
+      margin-top: 18px;
+      padding: 20px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(56, 189, 248, 0.18));
+      border: 1px solid rgba(52, 211, 153, 0.5);
+    }
+
+    .completion-banner.show {
+      display: block;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .admin-campus-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.84rem;
+    }
+
+    .admin-campus-table th,
+    .admin-campus-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: left;
+    }
+
+    .admin-campus-table th {
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .qr-print-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .qr-tile {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .qr-tile-box {
+      display: flex;
+      justify-content: center;
+      margin: 8px 0;
+    }
+
+    .qr-tile-name {
+      font-size: 0.76rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .qr-tile-code {
+      font-size: 0.7rem;
+      color: #475569;
+      margin-top: 4px;
+      font-family: monospace;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printArea, #printArea * {
+        visibility: visible;
+      }
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-icon">QR</div>
+        <div>
+          <h1 class="brand-title" id="eventTitle">QR Hunt &amp; Block Puzzle 20 Kampus</h1>
+          <p class="brand-subtitle" id="eventSubtitle">Kumpulkan 20 kepingan puzzle dari pemindaian QR tiap perguruan tinggi</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-sm" id="btnResetProgress">Reset Progres</button>
+        <button class="btn btn-sm btn-primary" id="btnOpenAdmin">Panel Admin</button>
+      </div>
+    </header>
+
+    <section class="progress-card" aria-label="Progres puzzle">
+      <div class="progress-top">
+        <span class="progress-label">Kepingan Puzzle Terkumpul</span>
+        <span class="progress-stat" id="progressText">0 / 20 Blok (0%)</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="completion-banner" id="completionBanner">
+        <h2 style="font-size: 1.15rem; margin-bottom: 6px; color: #6ee7b7;">Selamat! Seluruh 20 Blok Puzzle Lengkap!</h2>
+        <p style="font-size: 0.9rem; color: var(--text-primary); margin-bottom: 10px;" id="rewardMessage">
+          Kamu telah memindai seluruh 20 perguruan tinggi dan menyatukan gambar puzzle secara utuh.
+        </p>
+        <div style="font-size: 0.85rem; color: var(--text-secondary);">
+          Kode Klaim Selesai: <strong style="color: #fff; font-family: monospace;" id="claimCode">PUZZLE20-COMPLETE</strong>
+        </div>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="boardTab" role="tab">Papan Puzzle (20)</button>
+      <button class="tab-btn" data-tab="scanTab" role="tab">Scan QR</button>
+    </nav>
+
+    <section class="panel active" id="boardTab">
+      <div class="board-layout">
+        <div class="card">
+          <h2 class="card-title">Papan Puzzle 5&times;4</h2>
+          <p class="card-desc">Klik blok yang sudah terbuka untuk melihat informasi perguruan tinggi terkait.</p>
+          <div class="puzzle-grid-wrap">
+            <div class="puzzle-grid" id="puzzleGrid"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Daftar 20 Perguruan Tinggi</h2>
+          <p class="card-desc">Pantau blok kampus mana saja yang sudah berhasil kamu kumpulkan.</p>
+          <input type="text" class="search-input" id="campusSearch" placeholder="Cari nama kampus (misal: Malang, Jember, Unair)..." />
+          <div class="campus-list" id="campusList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="scanTab">
+      <div class="scanner-grid">
+        <div class="card">
+          <h2 class="card-title">Kamera Real-Time</h2>
+          <p class="card-desc">Arahkan kamera ke QR Code di stan kampus. Pastikan dibuka lewat HTTPS atau tab browser penuh.</p>
+          <div class="camera-box" id="cameraViewport">
+            <span style="color: var(--text-muted); font-size: 0.86rem;">Kamera belum aktif</span>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn btn-primary" id="btnStartCam">Nyalakan Kamera</button>
+            <button class="btn" id="btnStopCam" disabled>Matikan Kamera</button>
+          </div>
+          <div class="feedback-box" id="camFeedback"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Scan dari Foto / Galeri</h2>
+          <p class="card-desc">Alternatif jika kamera langsung diblokir browser atau iframe. Pilih foto QR Code dari galeri.</p>
+          <label class="gallery-drop" for="qrGalleryInput">
+            <strong style="color: var(--accent-cyan); font-size: 0.95rem;">Pilih Gambar QR dari Galeri / Kamera HP</strong>
+            <span style="font-size: 0.8rem; color: var(--text-secondary);">Format JPG, PNG, atau WEBP</span>
+            <input type="file" id="qrGalleryInput" accept="image/*" hidden />
+          </label>
+          <img id="galleryPreview" class="preview-img" alt="Pratinjau gambar QR" />
+          <div class="feedback-box" id="galleryFeedback"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="adminModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 style="font-size: 1.15rem; font-weight: 800;">Panel Admin Panitia</h2>
+        <button class="btn btn-sm" id="btnCloseAdmin">Tutup</button>
+      </div>
+
+      <div id="adminLoginBox">
+        <p class="card-desc">Masukkan PIN panitia untuk mengatur gambar puzzle, data 20 kampus, dan mencetak QR Code.</p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="adminPinInput">PIN Admin (Default: 1234)</label>
+            <input type="password" id="adminPinInput" placeholder="Masukkan PIN" />
+          </div>
+        </div>
+        <button class="btn btn-primary" id="btnVerifyPin">Masuk Panel Admin</button>
+        <div class="feedback-box" id="pinFeedback"></div>
+      </div>
+
+      <div id="adminWorkspace" style="display: none;">
+        <div class="form-grid">
+          <div class="field">
+            <label for="cfgTitle">Judul Acara</label>
+            <input type="text" id="cfgTitle" />
+          </div>
+          <div class="field">
+            <label for="cfgSubtitle">Subjudul Acara</label>
+            <input type="text" id="cfgSubtitle" />
+          </div>
+          <div class="field">
+            <label for="cfgReward">Pesan Penyelesaian (20/20)</label>
+            <input type="text" id="cfgReward" />
+          </div>
+          <div class="field">
+            <label for="cfgNewPin">Ubah PIN Admin</label>
+            <input type="text" id="cfgNewPin" placeholder="4-8 digit" />
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom: 16px;">
+          <label for="cfgPuzzleImage">Upload Gambar Puzzle Kustom (Terpotong Otomatis 5&times;4)</label>
+          <input type="file" id="cfgPuzzleImage" accept="image/*" />
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px;">
+          <button class="btn btn-success btn-sm" id="btnSaveConfig">Simpan Pengaturan</button>
+          <button class="btn btn-sm" id="btnResetImage">Pakai Gambar Default</button>
+          <button class="btn btn-primary btn-sm" id="btnGenerateAllQr">Buat &amp; Tampilkan 20 QR</button>
+          <button class="btn btn-sm" id="btnPrintQr">Cetak QR (Print)</button>
+        </div>
+
+        <h3 style="font-size: 0.98rem; font-weight: 700; margin-bottom: 6px;">Daftar 20 Perguruan Tinggi &amp; Kode QR</h3>
+        <div style="max-height: 240px; overflow-y: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);">
+          <table class="admin-campus-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Nama Perguruan Tinggi</th>
+                <th>Kode QR</th>
+              </tr>
+            </thead>
+            <tbody id="adminCampusBody"></tbody>
+          </table>
+        </div>
+
+        <div id="printArea">
+          <div class="qr-print-grid" id="qrPrintGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_CAMPUSES = [
+      "Universitas Negeri Surabaya",
+      "Universitas Negeri Sunan Ampel Surabaya",
+      "ISI Surakarta",
+      "Universitas Jember",
+      "Politeknik Perkapalan Negeri Surabaya",
+      "Universitas PGRI Jombang",
+      "STIKES PEMKAB Jombang",
+      "UPN “Veteran” Jawa Timur",
+      "Politeknik Negeri Malang",
+      "Universitas Brawijaya",
+      "Universitas Negeri Malang",
+      "Universitas Airlangga",
+      "Universitas Darul Ulum Jombang",
+      "Politeknik Negeri Banyuwangi",
+      "Universitas Trunojoyo Madura",
+      "Politeknik Negeri Madiun",
+      "Politeknik Negeri Jember",
+      "Universitas Hasyim Asy'ari Jombang",
+      "Universitas Kadiri",
+      "IIK Bhakti Wiyata Kediri"
+    ];
+
+    function createDefaultSvgDataUrl() {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="800" viewBox="0 0 1000 800">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0ea5e9"/>
+              <stop offset="50%" stop-color="#4f46e5"/>
+              <stop offset="100%" stop-color="#10b981"/>
+            </linearGradient>
+            <radialGradient id="glow" cx="50%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="#fef08a" stop-opacity="0.9"/>
+              <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.25"/>
+              <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="1000" height="800" fill="url(#sky)"/>
+          <circle cx="500" cy="360" r="340" fill="url(#glow)"/>
+          <polygon points="500,130 670,320 580,580 420,580 330,320" fill="rgba(255,255,255,0.16)" stroke="#ffffff" stroke-width="4"/>
+          <circle cx="500" cy="340" r="82" fill="#fbbf24" opacity="0.92"/>
+          <text x="500" y="510" text-anchor="middle" font-family="Arial, sans-serif" font-size="44" font-weight="bold" fill="#ffffff">
+            20 KAMPUS NUSANTARA
+          </text>
+          <text x="500" y="560" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" fill="#e2e8f0">
+            PUZZLE KOLEKTOR SCAN QR
+          </text>
+        </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.trim());
+    }
+
+    const STORAGE_KEYS = {
+      UNLOCKED: "qr_puzzle_20_unlocked_v1",
+      CONFIG: "qr_puzzle_20_config_v1"
+    };
+
+    function loadConfig() {
+      const fallback = {
+        title: "QR Hunt & Block Puzzle 20 Kampus",
+        subtitle: "Kumpulkan 20 kepingan puzzle dari pemindaian QR tiap perguruan tinggi",
+        reward: "Selamat! Seluruh 20 perguruan tinggi berhasil dipindai dan puzzle lengkap.",
+        pin: "1234",
+        imageUrl: createDefaultSvgDataUrl(),
+        campuses: DEFAULT_CAMPUSES.map((name, idx) => ({
+          id: idx + 1,
+          name,
+          code: `KAMPUS_${String(idx + 1).padStart(2, "0")}`
+        }))
+      };
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.CONFIG);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return {
+          ...fallback,
+          ...parsed,
+          campuses: Array.isArray(parsed.campuses) && parsed.campuses.length === 20
+            ? parsed.campuses
+            : fallback.campuses,
+          imageUrl: parsed.imageUrl || fallback.imageUrl
+        };
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function loadUnlocked() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.UNLOCKED);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr.map(Number).filter((n) => n >= 1 && n <= 20) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    let config = loadConfig();
+    let unlockedIds = new Set(loadUnlocked());
+    let html5QrScanner = null;
+    let isCameraRunning = false;
+
+    function saveUnlocked() {
+      localStorage.setItem(STORAGE_KEYS.UNLOCKED, JSON.stringify([...unlockedIds]));
+    }
+
+    function saveConfig() {
+      localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(config));
+    }
+
+    function renderHeaderAndProgress() {
+      document.getElementById("eventTitle").textContent = config.title;
+      document.getElementById("eventSubtitle").textContent = config.subtitle;
+      document.getElementById("rewardMessage").textContent = config.reward;
+
+      const count = unlockedIds.size;
+      const pct = Math.round((count / 20) * 100);
+      document.getElementById("progressText").textContent = `${count} / 20 Blok (${pct}%)`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+
+      const banner = document.getElementById("completionBanner");
+      if (count === 20) {
+        banner.classList.add("show");
+      } else {
+        banner.classList.remove("show");
+      }
+    }
+
+    function renderPuzzleGrid() {
+      const grid = document.getElementById("puzzleGrid");
+      grid.innerHTML = "";
+      const isComplete = unlockedIds.size === 20;
+      grid.classList.toggle("completed", isComplete);
+
+      for (let i = 0; i < 20; i++) {
+        const campus = config.campuses[i];
+        const unlocked = unlockedIds.has(campus.id);
+        const col = i % 5;
+        const row = Math.floor(i / 5);
+
+        const piece = document.createElement("div");
+        piece.className = `puzzle-piece ${unlocked ? "unlocked" : ""}`;
+        piece.title = `${campus.id}. ${campus.name}`;
+
+        if (unlocked) {
+          const posX = (col / 4) * 100;
+          const posY = (row / 3) * 100;
+          piece.style.backgroundImage = `url("${config.imageUrl}")`;
+          piece.style.backgroundPosition = `${posX}% ${posY}%`;
+        }
+
+        const numEl = document.createElement("span");
+        numEl.className = "piece-num";
+        numEl.textContent = campus.id;
+
+        const tagEl = document.createElement("span");
+        tagEl.className = "piece-tag";
+        tagEl.textContent = unlocked ? "Terbuka" : campus.name;
+
+        piece.appendChild(numEl);
+        piece.appendChild(tagEl);
+
+        piece.addEventListener("click", () => {
+          const stateText = unlocked ? "SUDAH TERBUKA" : "BELUM TERBUKA (Scan QR di stan)";
+          alert(`Blok #${campus.id}\n${campus.name}\nStatus: ${stateText}`);
+        });
+
+        grid.appendChild(piece);
+      }
+    }
+
+    function renderCampusList() {
+      const query = (document.getElementById("campusSearch").value || "").trim().toLowerCase();
+      const listEl = document.getElementById("campusList");
+      listEl.innerHTML = "";
+
+      const filtered = config.campuses.filter((c) =>
+        c.name.toLowerCase().includes(query) || String(c.id).includes(query)
+      );
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div style="color: var(--text-muted); font-size: 0.86rem; padding: 12px;">Tidak ada kampus yang cocok dengan pencarian.</div>`;
+        return;
+      }
+
+      filtered.forEach((campus) => {
+        const isDone = unlockedIds.has(campus.id);
+        const item = document.createElement("div");
+        item.className = `campus-item ${isDone ? "done" : ""}`;
+
+        item.innerHTML = `
+          <div class="campus-left">
+            <span class="campus-index">${campus.id}</span>
+            <span class="campus-name">${campus.name}</span>
+          </div>
+          <span class="status-pill ${isDone ? "unlocked" : "locked"}">
+            ${isDone ? "Terbuka" : "Terkunci"}
+          </span>
+        `;
+        listEl.appendChild(item);
+      });
+    }
+
+    function showFeedback(elId, type, message) {
+      const box = document.getElementById(elId);
+      box.className = `feedback-box ${type}`;
+      box.textContent = message;
+    }
+
+    function resolveCampusFromDecodedText(rawText) {
+      if (!rawText) return null;
+      const cleaned = String(rawText).trim();
+
+      try {
+        if (cleaned.startsWith("http://") || cleaned.startsWith("https://")) {
+          const url = new URL(cleaned);
+          const paramVal = url.searchParams.get("kampus") || url.searchParams.get("stan") || url.searchParams.get("code");
+          if (paramVal) {
+            return resolveCampusFromDecodedText(paramVal);
+          }
+        }
+      } catch (_) {}
+
+      const upper = cleaned.toUpperCase();
+      const byCode = config.campuses.find((c) => c.code.toUpperCase() === upper);
+      if (byCode) return byCode;
+
+      const matchNum = upper.match(/^(?:KAMPUS_?|STAN_?)?0?([1-9]|1[0-9]|20)$/);
+      if (matchNum) {
+        const idNum = Number(matchNum[1]);
+        return config.campuses.find((c) => c.id === idNum) || null;
+      }
+
+      return null;
+    }
+
+    function handleScannedCode(decodedText, targetFeedbackId) {
+      const campus = resolveCampusFromDecodedText(decodedText);
+      if (!campus) {
+        showFeedback(targetFeedbackId, "err", `QR tidak dikenali ("${decodedText}"). Pastikan QR berasal dari salah satu dari 20 stan kampus.`);
+        return;
+      }
+
+      if (unlockedIds.has(campus.id)) {
+        showFeedback(targetFeedbackId, "warn", `Blok #${campus.id} (${campus.name}) sudah terbuka sebelumnya.`);
+        return;
+      }
+
+      unlockedIds.add(campus.id);
+      saveUnlocked();
+      renderHeaderAndProgress();
+      renderPuzzleGrid();
+      renderCampusList();
+      showFeedback(targetFeedbackId, "ok", `Berhasil! Blok #${campus.id} — ${campus.name} terbuka.`);
+    }
+
+    async function startCamera() {
+      if (isCameraRunning) return;
+      try {
+        if (!html5QrScanner) {
+          html5QrScanner = new Html5Qrcode("cameraViewport");
+        }
+        await html5QrScanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          (decodedText) => {
+            handleScannedCode(decodedText, "camFeedback");
+          },
+          () => {}
+        );
+        isCameraRunning = true;
+        document.getElementById("btnStartCam").disabled = true;
+        document.getElementById("btnStopCam").disabled = false;
+        showFeedback("camFeedback", "ok", "Kamera aktif. Arahkan ke QR Code kampus.");
+      } catch (err) {
+        showFeedback(
+          "camFeedback",
+          "err",
+          "Kamera tidak dapat diakses di konteks ini. Gunakan tombol 'Pilih Gambar QR dari Galeri' di samping atau buka halaman di tab browser penuh (HTTPS)."
+        );
+      }
+    }
+
+    async function stopCamera() {
+      if (!html5QrScanner || !isCameraRunning) return;
+      try {
+        await html5QrScanner.stop();
+        await html5QrScanner.clear();
+      } catch (_) {}
+      isCameraRunning = false;
+      document.getElementById("btnStartCam").disabled = false;
+      document.getElementById("btnStopCam").disabled = true;
+      document.getElementById("cameraViewport").innerHTML = `<span style="color: var(--text-muted); font-size: 0.86rem;">Kamera dimatikan</span>`;
+    }
+
+    document.getElementById("qrGalleryInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const preview = document.getElementById("galleryPreview");
+          preview.src = img.src;
+          preview.style.display = "block";
+
+          const canvas = document.createElement("canvas");
+          const maxDim = 1200;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            const scale = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * scale);
+            h = Math.round(h * scale);
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const code = jsQR(imgData.data, imgData.width, imgData.height, {
+            inversionAttempts: "attemptBoth"
+          });
+
+          if (code && code.data) {
+            handleScannedCode(code.data, "galleryFeedback");
+          } else {
+            showFeedback("galleryFeedback", "err", "QR Code tidak terbaca pada gambar. Coba foto yang lebih jelas dan tidak terpotong.");
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        const targetId = btn.getAttribute("data-tab");
+        document.getElementById(targetId).classList.add("active");
+        if (targetId !== "scanTab" && isCameraRunning) {
+          stopCamera();
+        }
+      });
+    });
+
+    document.getElementById("btnResetProgress").addEventListener("click", () => {
+      if (unlockedIds.size === 0) return;
+      if (confirm("Hapus semua progres kepingan puzzle yang sudah dikumpulkan?")) {
+        unlockedIds.clear();
+        saveUnlocked();
+        renderHeaderAndProgress();
+        renderPuzzleGrid();
+        renderCampusList();
+      }
+    });
+
+    document.getElementById("campusSearch").addEventListener("input", renderCampusList);
+    document.getElementById("btnStartCam").addEventListener("click", startCamera);
+    document.getElementById("btnStopCam").addEventListener("click", stopCamera);
+
+    const adminModal = document.getElementById("adminModal");
+    document.getElementById("btnOpenAdmin").addEventListener("click", () => {
+      adminModal.classList.add("open");
+      adminModal.setAttribute("aria-hidden", "false");
+    });
+
+    document.getElementById("btnCloseAdmin").addEventListener("click", () => {
+      adminModal.classList.remove("open");
+      adminModal.setAttribute("aria-hidden", "true");
+    });
+
+    document.getElementById("btnVerifyPin").addEventListener("click", () => {
+      const entered = (document.getElementById("adminPinInput").value || "").trim();
+      if (entered === config.pin) {
+        document.getElementById("adminLoginBox").style.display = "none";
+        document.getElementById("adminWorkspace").style.display = "block";
+        populateAdminFields();
+      } else {
+        showFeedback("pinFeedback", "err", "PIN salah. Coba kembali.");
+      }
+    });
+
+    function populateAdminFields() {
+      document.getElementById("cfgTitle").value = config.title;
+      document.getElementById("cfgSubtitle").value = config.subtitle;
+      document.getElementById("cfgReward").value = config.reward;
+      document.getElementById("cfgNewPin").value = config.pin;
+
+      const tbody = document.getElementById("adminCampusBody");
+      tbody.innerHTML = "";
+      config.campuses.forEach((c, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${c.id}</td>
+          <td><input type="text" data-campus-idx="${idx}" class="search-input" style="margin:0; padding:6px 8px;" value="${c.name.replace(/"/g, "&quot;")}" /></td>
+          <td><code>${c.code}</code></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById("cfgPuzzleImage").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        config.imageUrl = reader.result;
+        saveConfig();
+        renderPuzzleGrid();
+        alert("Gambar puzzle kustom berhasil dimuat.");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("btnResetImage").addEventListener("click", () => {
+      config.imageUrl = createDefaultSvgDataUrl();
+      saveConfig();
+      renderPuzzleGrid();
+      alert("Gambar puzzle dikembalikan ke ilustrasi bawaan.");
+    });
+
+    document.getElementById("btnSaveConfig").addEventListener("click", () => {
+      config.title = document.getElementById("cfgTitle").value.trim() || config.title;
+      config.subtitle = document.getElementById("cfgSubtitle").value.trim() || config.subtitle;
+      config.reward = document.getElementById("cfgReward").value.trim() || config.reward;
+      const newPin = document.getElementById("cfgNewPin").value.trim();
+      if (newPin.length >= 4) {
+        config.pin = newPin;
+      }
+
+      document.querySelectorAll("input[data-campus-idx]").forEach((inp) => {
+        const idx = Number(inp.getAttribute("data-campus-idx"));
+        const val = inp.value.trim();
+        if (val && config.campuses[idx]) {
+          config.campuses[idx].name = val;
+        }
+      });
+
+      saveConfig();
+      renderHeaderAndProgress();
+      renderPuzzleGrid();
+      renderCampusList();
+      alert("Pengaturan acara dan daftar 20 kampus tersimpan.");
+    });
+
+    document.getElementById("btnGenerateAllQr").addEventListener("click", () => {
+      const grid = document.getElementById("qrPrintGrid");
+      grid.innerHTML = "";
+      config.campuses.forEach((c) => {
+        const tile = document.createElement("div");
+        tile.className = "qr-tile";
+        const boxId = `qr_box_${c.id}`;
+        tile.innerHTML = `
+          <div class="qr-tile-name">#${c.id} ${c.name}</div>
+          <div class="qr-tile-box" id="${boxId}"></div>
+          <div class="qr-tile-code">${c.code}</div>
+        `;
+        grid.appendChild(tile);
+        new QRCode(document.getElementById(boxId), {
+          text: c.code,
+          width: 118,
+          height: 118
+        });
+      });
+    });
+
+    document.getElementById("btnPrintQr").addEventListener("click", () => {
+      if (!document.getElementById("qrPrintGrid").children.length) {
+        document.getElementById("btnGenerateAllQr").click();
+      }
+      window.print();
+    });
+
+    renderHeaderAndProgress();
+    renderPuzzleGrid();
+    renderCampusList();
+  </script>
+</body>
+</html>
